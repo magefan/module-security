@@ -49,6 +49,7 @@ class Status extends Action
         $token = (string)$this->getRequest()->getParam('token', '');
         $data  = $token ? $this->cache->load('mfsecurity_progress_' . $token) : null;
 
+        $missing = !$data;
         if ($data) {
             $progress = $this->json->unserialize($data);
         } else {
@@ -56,16 +57,18 @@ class Status extends Action
         }
 
         $total    = max(1, (int)($progress['total'] ?? 1));
-        $done     = (int)($progress['done'] ?? 0);
-        $percent  = (int)round($done / $total * 100);
-        $complete = $done >= $total;
+        $done     = min($total, (int)($progress['done'] ?? 0));
+        $complete = $done >= $total || !empty($progress['finished']);
+        $percent  = $complete ? 100 : (int)round($done / $total * 100);
 
         $result = $this->resultFactory->create(ResultFactory::TYPE_JSON);
         $result->setData([
             'done'     => $done,
             'total'    => $total,
             'percent'  => $percent,
-            'complete' => $complete
+            'complete' => $complete,
+            'started'  => !empty($progress['started']) || $done > 0,
+            'missing'  => $missing
         ]);
         return $result;
     }

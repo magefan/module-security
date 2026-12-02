@@ -67,6 +67,11 @@ class SecurityCheckerUpdateCache implements SecurityCheckerUpdateCacheInterface
     {
         $done = 0;
 
+        if ($token) {
+            // Let the dashboard know the background process has actually started
+            $this->saveProgress($token, ['started' => 1]);
+        }
+
         foreach ($this->securityCheckerPool->get() as $securityChecker) {
             if ($code && $securityChecker->getCode() != $code) {
                 continue;
@@ -84,24 +89,29 @@ class SecurityCheckerUpdateCache implements SecurityCheckerUpdateCacheInterface
             $done++;
 
             if ($token) {
-                $this->saveProgress($token, $done);
+                $this->saveProgress($token, ['done' => $done]);
             }
+        }
+
+        if ($token) {
+            // Mark as finished even if no checker matched the code, so the dashboard does not wait forever
+            $this->saveProgress($token, ['finished' => 1]);
         }
     }
 
     /**
-     * Persist the number of completed checkers for the given token.
+     * Merge progress fields (done, started, finished) into the cached progress for the given token.
      *
      * @param string $token
-     * @param int    $done
+     * @param array  $fields
      * @return void
      */
-    private function saveProgress($token, $done)
+    private function saveProgress($token, array $fields)
     {
         $key      = 'mfsecurity_progress_' . $token;
         $existing = $this->cache->load($key);
-        $data     = $existing ? $this->json->unserialize($existing) : ['total' => 1];
-        $data['done'] = $done;
+        $data     = $existing ? $this->json->unserialize($existing) : ['done' => 0, 'total' => 1];
+        $data     = array_merge($data, $fields);
         $this->cache->save($this->json->serialize($data), $key, [], 3600);
     }
 }
