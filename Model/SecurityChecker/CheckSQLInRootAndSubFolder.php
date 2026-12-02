@@ -63,7 +63,9 @@ class CheckSQLInRootAndSubFolder extends AbstractChecker
         'vendor/laminas/laminas-db/',
         'vendor/magento/magento2-base/dev/',
         'dev/tests/',
-        'vendor/magento/magento-zf-db/.laminas-ci/mysql_permissions.sql'
+        'vendor/magento/magento-zf-db/.laminas-ci/mysql_permissions.sql',
+        /* Magento 2.4.9+ uses php-db/phpdb (fork of laminas-db) with the same CI fixture */
+        'vendor/php-db/phpdb/.laminas-ci/mysql_permissions.sql'
     ];
 
     /**
