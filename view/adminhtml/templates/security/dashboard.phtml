@@ -271,15 +271,54 @@ if (!isset($escaper)) {
                 \$wrap.find('.mfsecurity-pb-pct').text(pct + '%');
             }
 
+            /* Background process did not report start within this time - most likely it failed to run */
+            var START_TIMEOUT = 20000;
+            /* Process is running, but no checker finished within this time */
+            var STALL_TIMEOUT = 300000;
+
+            function showError(\$wrap, message) {
+                clearInterval(pollTimer);
+                \$wrap.find('.mfsecurity-pb-track, .mfsecurity-pb-pct').hide();
+                \$wrap.find('.mfsecurity-progress-msg')
+                    .addClass('message message-error error')
+                    .text(message);
+            }
+
             function pollStatus(\$wrap, statusUrl) {
+                var startedAt = Date.now();
+                var lastChangeAt = startedAt;
+                var lastDone = -1;
+
                 pollTimer = setInterval(function () {
                     $.getJSON(statusUrl)
                         .done(function (data) {
+                            var now = Date.now();
+
                             setProgress(\$wrap, data.percent || 0);
                             if (data.complete) {
                                 clearInterval(pollTimer);
                                 setProgress(\$wrap, 100);
                                 setTimeout(function () { window.location.reload(); }, 600);
+                                return;
+                            }
+
+                            if (data.missing) {
+                                showError(\$wrap, \$t('Security check progress was lost. Please try to refresh again.'));
+                                return;
+                            }
+
+                            if (!data.started) {
+                                if (now - startedAt > START_TIMEOUT) {
+                                    showError(\$wrap, \$t('Security check did not start. The background process (php bin/magento magefan:security:refresh) could not be run. Please make sure the PHP CLI binary is available and exec() is allowed, or run the command manually. See var/log for details.'));
+                                }
+                                return;
+                            }
+
+                            if (data.done !== lastDone) {
+                                lastDone = data.done;
+                                lastChangeAt = now;
+                            } else if (now - lastChangeAt > STALL_TIMEOUT) {
+                                showError(\$wrap, \$t('Security check is taking too long and seems to be stuck. Please check var/log for errors or run php bin/magento magefan:security:refresh manually.'));
                             }
                         })
                         .fail(function () {

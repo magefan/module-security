@@ -148,13 +148,22 @@ class Reload extends \Magento\Backend\App\Action
         // From a web request PHP_BINARY is the SAPI binary (php-fpm, LiteSpeed lsphp, php-cgi) or empty (mod_php),
         // none of which can run bin/magento, so use the CLI binary of the same PHP version instead
         if (empty($phpBin) || PHP_SAPI !== 'cli') {
-            $phpBin = PHP_BINDIR . DIRECTORY_SEPARATOR . 'php';
-            // Under open_basedir (e.g. Plesk) the CLI binary usually cannot be checked from FPM,
-            // but exec() can still run it, so keep the same-version binary instead of "php" from PATH.
+            // With several PHP versions installed (Debian/Ubuntu: /usr/bin/php8.2, /usr/bin/php8.4, ...)
+            // PHP_BINDIR/php points to the system default CLI, which may differ from the web PHP version
+            // and fail on composer platform check, so prefer the versioned binary of the running PHP
+            $versionedBin = PHP_BINDIR . DIRECTORY_SEPARATOR . 'php' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
             // @ - is_executable() emits a warning when the binary is outside open_basedir
             // phpcs:ignore Magento2.Functions.DiscouragedFunction -- no framework alternative for executable check
-            if (!@is_executable($phpBin) && !ini_get('open_basedir')) {
-                $phpBin = 'php';
+            if (@is_executable($versionedBin)) {
+                $phpBin = $versionedBin;
+            } else {
+                $phpBin = PHP_BINDIR . DIRECTORY_SEPARATOR . 'php';
+                // Under open_basedir (e.g. Plesk) the CLI binary usually cannot be checked from FPM,
+                // but exec() can still run it, so keep the same-version binary instead of "php" from PATH.
+                // phpcs:ignore Magento2.Functions.DiscouragedFunction -- no framework alternative for executable check
+                if (!@is_executable($phpBin) && !ini_get('open_basedir')) {
+                    $phpBin = 'php';
+                }
             }
         }
 

@@ -73,7 +73,7 @@ class RefreshCommand extends Command
             try {
                 $this->state->setAreaCode(Area::AREA_GLOBAL);
             } catch (LocalizedException $e) {
-                $output->writeln((string)__('Something went wrong. %1', $this->escaper->escapeHtml($e->getMessage())));
+                $output->writeln((string)__('Something went wrong. %1', $e->getMessage()));
             }
 
             $code  = $input->getOption('code') ?: null;
