@@ -13,8 +13,9 @@ use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\CacheInterface;
 use Magento\Framework\Controller\ResultFactory;
 use Magento\Framework\Serialize\Serializer\Json;
+use Magento\Framework\App\Action\HttpGetActionInterface;
 
-class Status extends Action
+class Status extends Action implements HttpGetActionInterface
 {
     /**
      * @var CacheInterface

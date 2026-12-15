@@ -18,8 +18,9 @@ use Magefan\Security\Model\Config;
 use Magento\Framework\Serialize\Serializer\Json;
 use Magento\Framework\Shell;
 use Magefan\Security\Console\Command\RefreshCommand;
+use Magento\Framework\App\Action\HttpPostActionInterface;
 
-class Reload extends \Magento\Backend\App\Action
+class Reload extends \Magento\Backend\App\Action implements HttpPostActionInterface
 {
     /**
      * @var SecurityCheckerUpdateCacheInterface
