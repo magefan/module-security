@@ -13,8 +13,9 @@ use Magento\Backend\App\Action\Context;
 use Magento\Framework\Controller\ResultFactory;
 use Magento\Framework\Controller\ResultInterface;
 use Magento\Framework\View\Result\PageFactory;
+use Magento\Framework\App\Action\HttpGetActionInterface;
 
-class Dashboard extends \Magento\Backend\App\Action
+class Dashboard extends \Magento\Backend\App\Action implements HttpGetActionInterface
 {
     /**
      * @var PageFactory
