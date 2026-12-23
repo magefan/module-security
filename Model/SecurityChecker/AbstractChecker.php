@@ -56,7 +56,8 @@ abstract class AbstractChecker implements SecurityCheckerInterface
             $securityStatus = $this->securityStatusCacheFactory->create()->load($this->getCode(), 'code');
             if ($securityStatus->getId()) {
                 $this->issueExists = $securityStatus->getIssueExists();
-                $this->details = $securityStatus->getDetails();
+                // Details are empty when the record was saved by a checker that does not store them
+                $this->details = $securityStatus->getDetails() ?: [];
             }
         }
 
